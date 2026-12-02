@@ -173,19 +173,24 @@ function showDetail(id){
  <div class="detail-block"><div class="detail-label">기타 하자</div><div class="detail-value">${esc(r.other||"작성 내용 없음")}</div></div>`;
  $("detail").classList.add("show");$("detail").scrollIntoView({behavior:"smooth",block:"start"});
 }
-function exportHTML(){
- const data=JSON.stringify(records).replace(/</g,"\\u003c").replace(/>/g,"\\u003e").replace(/&/g,"\\u0026");
- let source="<!doctype html>\n"+document.documentElement.outerHTML;
- source=source.replace(/let records = \[\];/, "let records = "+data+";");
- const file=new File([source], "촬영리스트_수정본.html", {type:"text/html;charset=utf-8"});
+function exportJSON(){
+ const payload={
+   app:"촬영리스트",
+   formatVersion:1,
+   exportedAt:new Date().toISOString(),
+   products:records
+ };
+ const source=JSON.stringify(payload,null,2);
+ const fileName="촬영리스트_데이터_"+new Date().toISOString().slice(0,10)+".json";
+ const file=new File([source],fileName,{type:"application/json;charset=utf-8"});
  if(navigator.share && (!navigator.canShare || navigator.canShare({files:[file]}))){
-   navigator.share({files:[file],title:"촬영리스트",text:"촬영리스트 수정본"}).catch(err=>{if(err.name!=="AbortError")downloadFile(source)});
- }else downloadFile(source);
+   navigator.share({files:[file],title:"촬영리스트 데이터 백업",text:"상품 기록 전체 JSON 백업"}).catch(err=>{if(err.name!=="AbortError")downloadJSON(source,fileName)});
+ }else downloadJSON(source,fileName);
 }
-function downloadFile(source){
- const blob=new Blob([source],{type:"text/html;charset=utf-8"});
+function downloadJSON(source,fileName){
+ const blob=new Blob([source],{type:"application/json;charset=utf-8"});
  const url=URL.createObjectURL(blob);
- const a=document.createElement("a");a.href=url;a.download="촬영리스트_수정본.html";a.style.display="none";
+ const a=document.createElement("a");a.href=url;a.download=fileName;a.style.display="none";
  document.body.appendChild(a);a.click();a.remove();
  setTimeout(()=>URL.revokeObjectURL(url),60000);
 }
@@ -196,7 +201,7 @@ $("closeEditor").addEventListener("click",hidePanels);
 $("closeDetail").addEventListener("click",hidePanels);
 $("editBtn").addEventListener("click",()=>{const r=records.find(x=>x.id===selectedId);if(r)openEditor(r)});
 $("deleteBtn").addEventListener("click",()=>{if(!selectedId)return;if(confirm("이 상품 기록을 삭제할까요?")){records=records.filter(x=>x.id!==selectedId);hidePanels();render();persistLocal();setSaveStatus("자동 저장됨")}});
-$("shareBtn").addEventListener("click",exportHTML);
+$("shareBtn").addEventListener("click",exportJSON);
 $("localSaveBtn").addEventListener("click",()=>{
  if($("editor").classList.contains("show")){
    saveRecord();
