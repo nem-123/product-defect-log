@@ -159,7 +159,6 @@ function saveRecord(){
    if(i>=0)records[i]={...records[i],name,size:$("size").value.trim(),defects:selectedDefects(),other:$("other").value.trim()};
  }
  hidePanels();
- try{localStorage.removeItem(DRAFT_KEY);}catch(e){}
  ["sizeField","defectField","otherField"].forEach(id=>$(id).classList.remove("hidden"));
  render();
  persistLocal();
