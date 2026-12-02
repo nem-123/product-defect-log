@@ -1,6 +1,6 @@
 {
-  "name": "상품 하자 기록",
-  "short_name": "하자 기록",
+  "name": "촬형리스트",
+  "short_name": "촬형리스트",
   "description": "상품별 사이즈와 하자 내용을 기록하는 앱",
   "lang": "ko-KR",
   "start_url": "./",
