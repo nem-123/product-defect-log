@@ -102,7 +102,6 @@ let selectedId = null;
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const STORAGE_KEY = "product_defect_log_records_v1";
-const DRAFT_KEY = "product_defect_log_draft_v1";
 let autosaveTimer = null;
 function setSaveStatus(message){ $("saveStatus").textContent = message; }
 function persistLocal(showMessage=false){
@@ -119,18 +118,6 @@ function scheduleAutosave(){
  clearTimeout(autosaveTimer);
  setSaveStatus("변경 내용 저장 중…");
  autosaveTimer=setTimeout(()=>{persistLocal();setSaveStatus("자동 저장됨");},250);
-}
-function saveDraft(){
- if(!$("editor").classList.contains("show")) return;
- const draft={
-   editingId,
-   name:$("productName").value,
-   size:$("size").value,
-   defects:selectedDefects(),
-   other:$("other").value
- };
- try{localStorage.setItem(DRAFT_KEY,JSON.stringify(draft));}catch(e){}
- scheduleAutosave();
 }
 function restoreLocal(){
  try{
@@ -219,27 +206,11 @@ $("localSaveBtn").addEventListener("click",()=>{
    persistLocal(true);
  }
 });
-["productName","size","other"].forEach(id=>$(id).addEventListener("input",saveDraft));
-$("checks").addEventListener("change",saveDraft);
 buildChecks();
 restoreLocal();
 render();
-try{
- const rawDraft=localStorage.getItem(DRAFT_KEY);
- if(rawDraft){
-   const draft=JSON.parse(rawDraft);
-   if(draft && typeof draft==="object"){
-     const target=draft.editingId?records.find(r=>r.id===draft.editingId):null;
-     openEditor(target||null);
-     $("productName").value=draft.name||"";
-     $("size").value=draft.size||"";
-     $("other").value=draft.other||"";
-     setDefects(Array.isArray(draft.defects)?draft.defects:[]);
-     if(!target) ["sizeField","defectField","otherField"].forEach(id=>$(id).classList.add("hidden"));
-     setSaveStatus("작성 중이던 입력 내용을 복원했어요");
-   }
- }else if(records.length){setSaveStatus("저장된 기록을 불러왔어요")}
-}catch(e){}
+try{localStorage.removeItem("product_defect_log_draft_v1");}catch(e){}
+if(records.length)setSaveStatus("저장된 기록을 불러왔어요");
 
 </script>
 <script>
