@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="상품 하자 기록">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/icon-180.png">
+<meta name="theme-color" content="#f5f5f2">
+<title>상품 하자 기록 · iPhone 12 mini</title>
+<style>
+:root{--bg:#f5f5f2;--paper:#fff;--ink:#20231f;--muted:#777d75;--line:#e5e7e1;--accent:#657b4b;--soft:#edf1e8;--danger:#a64e42}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+button,input,textarea{font:inherit}
+.app{width:100%;max-width:375px;min-height:100vh;min-height:100svh;margin:0 auto;padding:18px 16px 30px}
+header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:5px 0 20px}
+.eyebrow{font-size:11px;letter-spacing:.13em;color:var(--muted);font-weight:700;margin-bottom:6px}
+h1{font-size:23px;line-height:1.25;margin:0;font-weight:750;letter-spacing:-.04em}
+.sub{font-size:12px;color:var(--muted);margin-top:6px}
+.header-actions{display:flex;gap:7px;flex-shrink:0}
+button{border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.btn{border-radius:11px;padding:11px 12px;font-size:13px;font-weight:700;min-height:42px}
+.btn-share{background:#fff;border:1px solid var(--line);color:var(--ink)}
+.btn-add{background:var(--accent);color:white}
+.countline{display:flex;justify-content:space-between;align-items:center;margin:0 2px 10px;font-size:12px;color:var(--muted)}
+.countline strong{color:var(--ink);font-size:13px}
+.list{display:flex;flex-direction:column;gap:9px}
+.item{width:100%;text-align:left;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;align-items:center;gap:12px;color:inherit}
+.item:active{background:#f0f2ed}
+.item-main{min-width:0;flex:1}
+.item-name{font-size:15px;font-weight:700;overflow-wrap:anywhere}
+.item-meta{font-size:12px;color:var(--muted);margin-top:5px}
+.item-count{font-size:11px;color:var(--accent);background:var(--soft);border-radius:20px;padding:5px 8px;white-space:nowrap}
+.chevron{color:#a0a69d;font-size:20px}
+.empty{background:#fff;border:1px dashed #d7dbd2;border-radius:14px;padding:28px 16px;text-align:center;color:var(--muted);font-size:13px;line-height:1.7}
+.panel{display:none;background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:15px}
+.panel.show{display:block}
+.panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:17px}
+.panel-head h2{font-size:17px;margin:0;letter-spacing:-.03em}
+.close{background:#f1f2ef;border-radius:9px;width:34px;height:34px;font-size:20px;color:#60665e}
+.field{margin-bottom:15px}
+.field label.title{display:block;font-size:13px;font-weight:700;margin-bottom:7px}
+input[type=text],textarea{width:100%;border:1px solid #dfe2dc;border-radius:10px;padding:12px;background:#fff;color:var(--ink);outline:none;font-size:15px}
+input[type=text]:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 2px #657b4b1c}
+textarea{resize:vertical;min-height:145px;line-height:1.55}
+.checkgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.check{display:flex;align-items:center;gap:8px;min-height:42px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;font-size:13px;background:#fff}
+.check input{width:17px;height:17px;accent-color:var(--accent);margin:0;flex-shrink:0}
+.form-actions{display:flex;gap:8px;margin-top:18px}
+.form-actions .btn{flex:1}
+.btn-secondary{background:#f0f1ed;color:#4f554d}
+.btn-danger{background:#fbefed;color:var(--danger)}
+.detail-block{margin:13px 0}
+.detail-label{font-size:11px;font-weight:700;color:var(--muted);margin-bottom:6px}
+.detail-value{font-size:14px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:12px;background:var(--soft);color:#52643e;padding:6px 9px;border-radius:7px}
+.note{font-size:11px;line-height:1.55;color:var(--muted);margin-top:16px}
+.hidden{display:none!important}
+@media(min-width:376px){.app{padding-top:24px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+ <div><div class="eyebrow">PRODUCT INSPECTION</div><h1>상품 하자 기록</h1><div class="sub">상품별 상태와 하자 내용을 기록합니다.</div></div>
+ <div class="header-actions">
+  <button class="btn btn-save" id="localSaveBtn">저장</button>
+  <button class="btn btn-share" id="shareBtn">내보내기</button>
+ </div>
+</header>
+<div class="save-status" id="saveStatus" aria-live="polite">자동 저장 대기 중</div>
+<div class="countline"><strong>상품 리스트</strong><span id="count">0개</span></div>
+<div id="list" class="list"><div class="empty">아직 등록된 상품이 없습니다.<br>아래 버튼으로 상품을 추가해 주세요.</div></div>
+<button class="btn btn-add" id="addBtn" style="width:100%;margin-top:12px">＋ 상품 추가</button>
+
+<section class="panel" id="editor">
+ <div class="panel-head"><h2 id="editorTitle">상품 추가</h2><button class="close" id="closeEditor" aria-label="닫기">×</button></div>
+ <div class="field"><label class="title" for="productName">품명</label><input id="productName" type="text" placeholder="상품명을 입력하세요" autocomplete="off"></div>
+ <div class="field" id="sizeField"><label class="title" for="size">사이즈</label><input id="size" type="text" placeholder="예: 10 × 12 cm" autocomplete="off"></div>
+ <div class="field" id="defectField"><label class="title">하자 내용</label><div class="checkgrid" id="checks"></div></div>
+ <div class="field" id="otherField"><label class="title" for="other">기타 하자 · 직접 작성</label><textarea id="other" placeholder="기타 하자 내용을 자세히 작성하세요."></textarea></div>
+ <div class="form-actions"><button class="btn btn-secondary" id="cancelBtn">취소</button><button class="btn btn-add" id="saveBtn">리스트에 추가</button></div>
+</section>
+
+<section class="panel" id="detail">
+ <div class="panel-head"><h2>상품 상세</h2><button class="close" id="closeDetail" aria-label="닫기">×</button></div>
+ <div id="detailContent"></div>
+ <div class="form-actions"><button class="btn btn-secondary" id="editBtn">수정</button><button class="btn btn-danger" id="deleteBtn">삭제</button></div>
+</section>
+<p class="note">입력·수정 내용은 이 브라우저에 자동 저장됩니다. ‘저장’으로 즉시 저장할 수 있고, ‘내보내기’로 기록이 포함된 HTML 파일을 다른 기기로 옮길 수 있습니다.</p>
+</div>
+<script>
+const DEFECTS = ["까짐","기포","이염","유약불균일","스크레치","유약흐름","몰드단","표면불균일","갈라짐","찍힘","로고변동","크림유약","크기다름"];
+let records = [];
+let editingId = null;
+let selectedId = null;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const STORAGE_KEY = "product_defect_log_records_v1";
+const DRAFT_KEY = "product_defect_log_draft_v1";
+let autosaveTimer = null;
+function setSaveStatus(message){ $("saveStatus").textContent = message; }
+function persistLocal(showMessage=false){
+ try{
+   localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+   if(showMessage) setSaveStatus("저장 완료 · 이 브라우저에 보관됨");
+   return true;
+ }catch(e){
+   if(showMessage) setSaveStatus("브라우저 저장을 사용할 수 없습니다. 내보내기를 이용해 주세요.");
+   return false;
+ }
+}
+function scheduleAutosave(){
+ clearTimeout(autosaveTimer);
+ setSaveStatus("변경 내용 저장 중…");
+ autosaveTimer=setTimeout(()=>{persistLocal();setSaveStatus("자동 저장됨");},250);
+}
+function saveDraft(){
+ if(!$("editor").classList.contains("show")) return;
+ const draft={
+   editingId,
+   name:$("productName").value,
+   size:$("size").value,
+   defects:selectedDefects(),
+   other:$("other").value
+ };
+ try{localStorage.setItem(DRAFT_KEY,JSON.stringify(draft));}catch(e){}
+ scheduleAutosave();
+}
+function restoreLocal(){
+ try{
+   const raw=localStorage.getItem(STORAGE_KEY);
+   if(raw){const parsed=JSON.parse(raw);if(Array.isArray(parsed))records=parsed;}
+ }catch(e){}
+}
+function buildChecks(){
+ $("checks").innerHTML = DEFECTS.map((d,i)=>`<label class="check"><input type="checkbox" value="${esc(d)}" id="def${i}"><span>${esc(d)}</span></label>`).join("");
+}
+function selectedDefects(){return [...$("checks").querySelectorAll("input:checked")].map(x=>x.value)}
+function setDefects(values){$("checks").querySelectorAll("input").forEach(x=>x.checked=values.includes(x.value))}
+function render(){
+ $("count").textContent = `${records.length}개`;
+ if(!records.length){$("list").innerHTML='<div class="empty">아직 등록된 상품이 없습니다.<br>아래 버튼으로 상품을 추가해 주세요.</div>';return}
+ $("list").innerHTML = records.map(r=>`<button class="item" data-id="${esc(r.id)}"><span class="item-main"><span class="item-name">${esc(r.name || "품명 미입력")}</span><span class="item-meta">${esc(r.size || "사이즈 미입력")}</span></span><span class="item-count">${r.defects.length + (r.other.trim()?1:0)}개 기록</span><span class="chevron">›</span></button>`).join("");
+ $("list").querySelectorAll(".item").forEach(b=>b.addEventListener("click",()=>showDetail(b.dataset.id)));
+}
+function hidePanels(){$("editor").classList.remove("show");$("detail").classList.remove("show")}
+function openEditor(record=null){
+ hidePanels(); editingId=record?record.id:null;
+ $("editorTitle").textContent=record?"상품 정보 수정":"상품 추가";
+ $("saveBtn").textContent=record?"수정 내용 저장":"리스트에 추가";
+ $("productName").value=record?.name||"";$("size").value=record?.size||"";
+ $("other").value=record?.other||"";setDefects(record?.defects||[]);
+ // 새 상품은 품명만 먼저 등록하고, 리스트에서 다시 열어 나머지 정보를 입력한다.
+ ["sizeField","defectField","otherField"].forEach(id=>$(id).classList.toggle("hidden",!record));
+ $("editor").classList.add("show");
+ $("editor").scrollIntoView({behavior:"smooth",block:"start"});
+ setTimeout(()=>$("productName").focus({preventScroll:true}),250);
+}
+function saveRecord(){
+ const name=$("productName").value.trim();
+ if(!name){alert("품명을 입력해 주세요.");$("productName").focus();return}
+ if(!editingId){
+   records.unshift({id:String(Date.now())+Math.random().toString(16).slice(2),name,size:"",defects:[],other:""});
+ }else{
+   const i=records.findIndex(r=>r.id===editingId);
+   if(i>=0)records[i]={...records[i],name,size:$("size").value.trim(),defects:selectedDefects(),other:$("other").value.trim()};
+ }
+ hidePanels();
+ try{localStorage.removeItem(DRAFT_KEY);}catch(e){}
+ ["sizeField","defectField","otherField"].forEach(id=>$(id).classList.remove("hidden"));
+ render();
+ persistLocal();
+ setSaveStatus("자동 저장됨");
+}
+function showDetail(id){
+ const r=records.find(x=>x.id===id);if(!r)return;selectedId=id;hidePanels();
+ $("detailContent").innerHTML=`
+ <div class="detail-block"><div class="detail-label">품명</div><div class="detail-value">${esc(r.name)}</div></div>
+ <div class="detail-block"><div class="detail-label">사이즈</div><div class="detail-value">${esc(r.size||"미입력")}</div></div>
+ <div class="detail-block"><div class="detail-label">하자 내용</div><div class="tags">${r.defects.length?r.defects.map(x=>`<span class="tag">${esc(x)}</span>`).join(""):'<span class="detail-value">선택된 항목 없음</span>'}</div></div>
+ <div class="detail-block"><div class="detail-label">기타 하자</div><div class="detail-value">${esc(r.other||"작성 내용 없음")}</div></div>`;
+ $("detail").classList.add("show");$("detail").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function exportHTML(){
+ const data=JSON.stringify(records).replace(/</g,"\\u003c").replace(/>/g,"\\u003e").replace(/&/g,"\\u0026");
+ let source="<!doctype html>\n"+document.documentElement.outerHTML;
+ source=source.replace(/let records = \[\];/, "let records = "+data+";");
+ const file=new File([source], "상품하자기록_수정본.html", {type:"text/html;charset=utf-8"});
+ if(navigator.share && (!navigator.canShare || navigator.canShare({files:[file]}))){
+   navigator.share({files:[file],title:"상품 하자 기록",text:"상품 하자 기록 수정본"}).catch(err=>{if(err.name!=="AbortError")downloadFile(source)});
+ }else downloadFile(source);
+}
+function downloadFile(source){
+ const blob=new Blob([source],{type:"text/html;charset=utf-8"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");a.href=url;a.download="상품하자기록_수정본.html";a.style.display="none";
+ document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
+$("addBtn").addEventListener("click",()=>openEditor());
+$("saveBtn").addEventListener("click",saveRecord);
+$("cancelBtn").addEventListener("click",hidePanels);
+$("closeEditor").addEventListener("click",hidePanels);
+$("closeDetail").addEventListener("click",hidePanels);
+$("editBtn").addEventListener("click",()=>{const r=records.find(x=>x.id===selectedId);if(r)openEditor(r)});
+$("deleteBtn").addEventListener("click",()=>{if(!selectedId)return;if(confirm("이 상품 기록을 삭제할까요?")){records=records.filter(x=>x.id!==selectedId);hidePanels();render();persistLocal();setSaveStatus("자동 저장됨")}});
+$("shareBtn").addEventListener("click",exportHTML);
+$("localSaveBtn").addEventListener("click",()=>{
+ if($("editor").classList.contains("show")){
+   saveRecord();
+   setSaveStatus("저장 완료 · 이 브라우저에 보관됨");
+ }else{
+   persistLocal(true);
+ }
+});
+["productName","size","other"].forEach(id=>$(id).addEventListener("input",saveDraft));
+$("checks").addEventListener("change",saveDraft);
+buildChecks();
+restoreLocal();
+render();
+try{
+ const rawDraft=localStorage.getItem(DRAFT_KEY);
+ if(rawDraft){
+   const draft=JSON.parse(rawDraft);
+   if(draft && typeof draft==="object"){
+     const target=draft.editingId?records.find(r=>r.id===draft.editingId):null;
+     openEditor(target||null);
+     $("productName").value=draft.name||"";
+     $("size").value=draft.size||"";
+     $("other").value=draft.other||"";
+     setDefects(Array.isArray(draft.defects)?draft.defects:[]);
+     if(!target) ["sizeField","defectField","otherField"].forEach(id=>$(id).classList.add("hidden"));
+     setSaveStatus("작성 중이던 입력 내용을 복원했어요");
+   }
+ }else if(records.length){setSaveStatus("저장된 기록을 불러왔어요")}
+}catch(e){}
+
+</script>
+<script>
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js").catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
