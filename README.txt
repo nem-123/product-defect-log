@@ -1,4 +1,4 @@
-상품 하자 기록 - GitHub Pages 배포 파일
+촬형리스트 - GitHub Pages 배포 파일
 
 1. GitHub에서 새 저장소를 만듭니다.
 2. 이 폴더 안의 파일과 icons 폴더를 저장소 최상위(root)에 업로드합니다.
