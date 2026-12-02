@@ -1,4 +1,4 @@
-const CACHE_NAME = "product-defect-log-v1";
+const CACHE_NAME = "product-defect-log-v2";
 const APP_FILES = ["./", "./index.html", "./manifest.webmanifest",
   "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-180.png"];
 self.addEventListener("install", event => {
